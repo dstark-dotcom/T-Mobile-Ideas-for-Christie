@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T-Mobile State Intelligence — Morning Consult Proposal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --magenta: #E20074;
+    --black: #0a0a0a;
+    --card: #141414;
+    --card2: #1c1c1c;
+    --border: #2a2a2a;
+    --text: #ffffff;
+    --muted: #999999;
+    --light: #cccccc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--black);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 14mm 16mm 12mm;
+    background: var(--black);
+    position: relative;
+  }
+
+  .page + .page {
+    border-top: 1px solid #1a1a1a;
+    page-break-before: always;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .header-left { flex: 1; }
+  .eyebrow {
+    font-size: 9px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--magenta);
+    margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
+  }
+  .eyebrow::after { content:''; display:inline-block; width:32px; height:1px; background:var(--magenta); }
+  .header h1 { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.2; margin-bottom: 4px; }
+  .header h1 span { color: var(--magenta); }
+  .header-sub { font-size: 11.5px; color: var(--muted); max-width: 420px; }
+  .header-right { text-align: right; flex-shrink: 0; padding-left: 20px; }
+  .t-box {
+    width: 34px; height: 34px; background: var(--magenta); border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: white; margin-left: auto; margin-bottom: 6px;
+  }
+  .mc-label { font-size: 10px; color: var(--muted); text-align: right; line-height: 1.4; }
+  .mc-label strong { color: var(--light); display: block; font-size: 11px; }
+
+  /* ── INTRO ── */
+  .intro { background: var(--card); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; border-left: 3px solid var(--magenta); }
+  .intro p { font-size: 12px; color: var(--light); line-height: 1.65; }
+  .intro strong { color: var(--magenta); }
+
+  /* ── STATS ── */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--card); border-radius: 8px; padding: 10px 12px; border: 1px solid var(--border); }
+  .stat-val { font-size: 18px; font-weight: 700; color: var(--magenta); }
+  .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* ── MAP CARD (single) ── */
+  .map-section { background: var(--card); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+  .map-section .section-label { font-size: 9px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--magenta); margin-bottom: 3px; }
+  .map-section .section-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .map-section .section-desc { font-size: 10.5px; color: var(--muted); margin-bottom: 8px; }
+  .map-wrap { position: relative; }
+  .tooltip { position: absolute; background: #1a1a1a; border: 1px solid var(--magenta); border-radius: 6px; padding: 7px 11px; font-size: 11px; color: #fff; pointer-events: none; display: none; z-index: 10; white-space: nowrap; }
+  .tooltip strong { color: var(--magenta); display: block; font-size: 12px; margin-bottom: 1px; }
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .legend-bar { height: 6px; border-radius: 3px; flex: 1; background: linear-gradient(to right, #1a000d,#4a0025,#8b0050,#E20074,#f060a8,#f8a8cc); }
+  .legend-lbl { font-size: 10px; color: var(--muted); }
+
+  /* ── PHASE CARDS ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .card { background: var(--card); border-radius: 10px; border: 1px solid var(--border); padding: 12px 14px; }
+  .card h3 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 7px; }
+  .pill { font-size: 8px; font-weight: 700; letter-spacing: 0.07em; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; }
+  .pill-magenta { background: var(--magenta); color: white; }
+  .pill-outline { border: 1px solid var(--magenta); color: var(--magenta); }
+  .card ul { list-style: none; }
+  .card ul li { font-size: 11.5px; color: var(--light); padding: 4px 0; display: flex; align-items: flex-start; gap: 7px; line-height: 1.45; border-bottom: 1px solid #1e1e1e; }
+  .card ul li:last-child { border-bottom: none; }
+  .card ul li::before { content:''; display:inline-block; width:5px; height:5px; min-width:5px; background:var(--magenta); border-radius:50%; margin-top:5px; }
+
+  /* ── FOOTER ── */
+  .footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); margin-top: auto; }
+  .footer span { font-size: 10px; color: var(--muted); }
+  .footer strong { color: var(--magenta); }
+
+  /* ── PAGE 2: MAPS GRID ── */
+  .maps-page-header { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .maps-page-header h2 { font-size: 20px; font-weight: 700; color: var(--text); }
+  .maps-page-header h2 span { color: var(--magenta); }
+  .maps-page-header p { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .maps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+  .mci-card { background: var(--card); border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+  .mci-card-top { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); }
+  .mci-metric-label { font-size: 8px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--magenta); margin-bottom: 2px; }
+  .mci-metric-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .mci-stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; padding: 7px 12px; border-bottom: 1px solid #1e1e1e; }
+  .mci-stat { text-align: center; }
+  .mci-stat-val { font-size: 14px; font-weight: 700; color: var(--magenta); line-height: 1.1; }
+  .mci-stat-lbl { font-size: 7px; color: var(--muted); margin-top: 1px; }
+  .mci-map-wrap { padding: 6px 10px 4px; position: relative; }
+  .mci-legend { display: flex; align-items: center; gap: 6px; padding: 3px 12px 6px; }
+  .mci-legend-bar { flex:1; height:4px; border-radius:2px; background:linear-gradient(to right,#1a000d,#4a0025,#8b0050,#E20074,#f060a8,#f8a8cc); }
+  .mci-legend-lbl { font-size: 7.5px; color: #666; }
+  .mci-footnote { font-size: 7.5px; color: #444; padding: 3px 12px 8px; border-top: 1px solid #1e1e1e; }
+
+  /* ── PAGE 3 ── */
+  .p3-header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .p3-header h2 { font-size: 18px; font-weight: 700; color: var(--text); }
+  .p3-header h2 span { color: var(--magenta); }
+
+  .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .phase { background: var(--card); border-radius: 10px; border: 1px solid var(--border); padding: 12px 14px; }
+  .phase-num { font-size: 8px; font-weight: 700; letter-spacing: 0.1em; color: var(--magenta); text-transform: uppercase; margin-bottom: 4px; }
+  .phase h3 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .phase ul { list-style: none; }
+  .phase ul li { font-size: 11.5px; color: var(--light); padding: 4px 0; display: flex; gap: 7px; line-height: 1.45; border-bottom: 1px solid #1e1e1e; }
+  .phase ul li:last-child { border-bottom: none; }
+  .phase ul li::before { content:''; display:inline-block; width:5px; height:5px; min-width:5px; background:var(--magenta); border-radius:50%; margin-top:5px; }
+
+  .why-box { background: var(--card2); border-radius: 10px; padding: 13px 15px; margin-bottom: 14px; border-left: 3px solid var(--magenta); }
+  .why-box h3 { font-size: 13px; font-weight: 600; color: var(--magenta); margin-bottom: 7px; }
+  .why-box p { font-size: 11.5px; color: var(--light); line-height: 1.65; }
+
+  @media print {
+    body { background: #0a0a0a; }
+    .page { margin: 0; padding: 12mm 15mm; page-break-after: always; }
+    .page:last-child { page-break-after: avoid; }
+    .tooltip, .mci-tooltip { display: none !important; }
+  }
+  @page { size: A4; margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══ PAGE 1 — Concept intro + phase cards ═══ -->
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Morning Consult &nbsp;·&nbsp; Proposal</div>
+      <h1>T-Mobile brand health,<br><span>state by state</span></h1>
+      <div class="header-sub">Activating your existing MCI licence to surface regional brand intelligence — then layering in custom research to explain what the maps reveal.</div>
+    </div>
+    <div class="header-right">
+      <div class="t-box">T</div>
+      <div class="mc-label"><strong>Morning Consult</strong>Decision Intelligence</div>
+    </div>
+  </div>
+
+  <div class="intro">
+    <p>T-Mobile already subscribes to Morning Consult Intelligence (MCI) — which means <strong>the state-level data already exists</strong>. The four maps on the following page show real MCI scores across Favorability, NPS, Trust and Value, state by state. This proposal shows how to surface this data in an interactive, decision-ready format and layer in bespoke custom research to turn the maps into a retention and loyalty action plan.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val">51/51</div><div class="stat-lbl">States + D.C. mapped</div></div>
+    <div class="stat"><div class="stat-val">~100k+</div><div class="stat-lbl">Annual MCI respondents</div></div>
+    <div class="stat"><div class="stat-val">Daily</div><div class="stat-lbl">MCI polling cadence</div></div>
+    <div class="stat"><div class="stat-val">4 metrics</div><div class="stat-lbl">Favorability, NPS, Trust, Value</div></div>
+  </div>
+
+  <!-- Single hero map — Favorability -->
+  <div class="map-section">
+    <div class="section-label">Live MCI data · Apr 2022 – Apr 2026</div>
+    <div class="section-title">T-Mobile Net Favorability by state</div>
+    <div class="section-desc">Range: 13 (Alaska) to 52 (D.C.) &nbsp;·&nbsp; US average: 35 &nbsp;·&nbsp; Hover any state to explore</div>
+    <div class="map-wrap">
+      <div class="tooltip" id="tip-fav"></div>
+      <svg id="map-fav" viewBox="0 0 960 520" style="width:100%;display:block;"></svg>
+    </div>
+    <div class="legend">
+      <span class="legend-lbl">Lower</span>
+      <div class="legend-bar"></div>
+      <span class="legend-lbl">Higher</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Phase 1 <span class="pill pill-magenta">In your licence</span></h3>
+      <ul>
+        <li>All four MCI metrics mapped interactively at state level</li>
+        <li>Benchmarked against Verizon and AT&T</li>
+        <li>12-month trend lines — which states are improving or slipping</li>
+        <li>Filterable by age, income, and urban vs rural</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Phase 2 <span class="pill pill-outline">Custom add-on</span></h3>
+      <ul>
+        <li>CX satisfaction and effort scores overlaid by state</li>
+        <li>Switching intent by state — pinpoint retention hot-spots</li>
+        <li>Loyalty programme perception in underperforming markets</li>
+        <li>Post-interaction pulse in states where scores are weakest</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Morning Consult &nbsp;|&nbsp; morningconsult.com &nbsp;|&nbsp; Confidential — prepared for T-Mobile</span>
+    <span><strong>Duncan Stark</strong> &nbsp;·&nbsp; Global Account Director &nbsp;·&nbsp; Page 1 of 3</span>
+  </div>
+
+</div>
+
+<!-- ═══ PAGE 2 — All four real MCI maps ═══ -->
+<div class="page">
+
+  <div class="maps-page-header">
+    <div class="eyebrow" style="font-size:9px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--magenta);margin-bottom:6px;display:flex;align-items:center;gap:8px;">Live MCI data <span style="display:inline-block;width:32px;height:1px;background:var(--magenta);"></span></div>
+    <h2>Brand health across <span>four dimensions</span></h2>
+    <p>Favorability · NPS · Trust · Value &nbsp;·&nbsp; Apr 2022 – Apr 2026 &nbsp;·&nbsp; n = continuous daily polling &nbsp;·&nbsp; State-level MCI estimates</p>
+  </div>
+
+  <div class="maps-grid" id="maps-grid"></div>
+
+  <div class="footer">
+    <span>Morning Consult &nbsp;|&nbsp; morningconsult.com &nbsp;|&nbsp; Confidential — prepared for T-Mobile</span>
+    <span><strong>Duncan Stark</strong> &nbsp;·&nbsp; Global Account Director &nbsp;·&nbsp; Page 2 of 3</span>
+  </div>
+
+</div>
+
+<!-- ═══ PAGE 3 — From map to action ═══ -->
+<div class="page">
+
+  <div class="p3-header">
+    <div>
+      <div class="eyebrow" style="font-size:9px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--magenta);margin-bottom:6px;display:flex;align-items:center;gap:8px;">Continued <span style="display:inline-block;width:32px;height:1px;background:var(--magenta);"></span></div>
+      <h2>From map to <span>action</span></h2>
+    </div>
+    <div style="font-size:10px;color:#555;">Confidential — Morning Consult for T-Mobile</div>
+  </div>
+
+  <div class="stats" style="margin-bottom:16px;">
+    <div class="stat"><div class="stat-val">33%</div><div class="stat-lbl">of likely switchers feel the relationship is one-way<br><span style="font-size:9px;color:#555;">MC Carrier Survey, March 2026</span></div></div>
+    <div class="stat"><div class="stat-val">24%</div><div class="stat-lbl">cite loyalty rewards as a reason to consider leaving<br><span style="font-size:9px;color:#555;">MC Carrier Survey, March 2026</span></div></div>
+    <div class="stat"><div class="stat-val">#1</div><div class="stat-lbl">push factor for carrier switching is CX failure — not price<br><span style="font-size:9px;color:#555;">MC Carrier Survey, March 2026</span></div></div>
+    <div class="stat"><div class="stat-val">-12</div><div class="stat-lbl">T-Mobile NPS in Alaska — the biggest state-level gap to close<br><span style="font-size:9px;color:#555;">MCI, Apr 2022–Apr 2026</span></div></div>
+  </div>
+
+  <div style="background:var(--card);border-radius:10px;padding:13px 16px;margin-bottom:14px;">
+    <div style="font-size:9px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--magenta);margin-bottom:8px;">How it works</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;">
+      <div style="text-align:center;padding:0 6px;position:relative;">
+        <div style="display:inline-block;width:28px;height:28px;background:var(--magenta);border-radius:50%;line-height:28px;font-size:12px;font-weight:700;color:white;margin-bottom:6px;">1</div>
+        <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:3px;">Activate MCI</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">Pull Favorability, NPS, Trust and Value from T-Mobile's MCI licence at state level</div>
+        <div style="position:absolute;right:-8px;top:8px;color:var(--magenta);font-size:14px;">→</div>
+      </div>
+      <div style="text-align:center;padding:0 6px;position:relative;">
+        <div style="display:inline-block;width:28px;height:28px;background:var(--magenta);border-radius:50%;line-height:28px;font-size:12px;font-weight:700;color:white;margin-bottom:6px;">2</div>
+        <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:3px;">Build the dashboard</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">Interactive maps across all four metrics — filterable, shareable, continuously updated</div>
+        <div style="position:absolute;right:-8px;top:8px;color:var(--magenta);font-size:14px;">→</div>
+      </div>
+      <div style="text-align:center;padding:0 6px;position:relative;">
+        <div style="display:inline-block;width:28px;height:28px;background:var(--magenta);border-radius:50%;line-height:28px;font-size:12px;font-weight:700;color:white;margin-bottom:6px;">3</div>
+        <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:3px;">Identify gaps</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">See which states are underperforming and by how much vs Verizon and AT&T</div>
+        <div style="position:absolute;right:-8px;top:8px;color:var(--magenta);font-size:14px;">→</div>
+      </div>
+      <div style="text-align:center;padding:0 6px;">
+        <div style="display:inline-block;width:28px;height:28px;background:var(--magenta);border-radius:50%;line-height:28px;font-size:12px;font-weight:700;color:white;margin-bottom:6px;">4</div>
+        <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:3px;">Layer custom research</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.4;">Bespoke questions in underperforming states answer why — and what to do about it</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phases">
+    <div class="phase">
+      <div class="phase-num">Programme A — MCI activation</div>
+      <h3>State intelligence dashboard</h3>
+      <ul>
+        <li>Interactive maps for all four MCI metrics by state</li>
+        <li>Side-by-side competitor view (Verizon, AT&T)</li>
+        <li>Monthly refresh with trend overlays</li>
+        <li>Demographic cuts — age, income, urban/rural</li>
+        <li>Shareable link for the T-Mobile leadership team</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="phase-num">Programme B — custom research layer</div>
+      <h3>Regional CX deep-dives</h3>
+      <ul>
+        <li>CX satisfaction and effort scoring in flagged states</li>
+        <li>Root cause of score gaps — service, pricing or network?</li>
+        <li>Loyalty programme perception in low-scoring markets</li>
+        <li>Switching intent and near-churner profiling by state</li>
+        <li>Rapid turnaround — field to insight in under two weeks</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="why-box">
+    <h3>Why this approach works</h3>
+    <p>The MCI maps answer <em>where</em> T-Mobile's brand health is weakest across Favorability, NPS, Trust and Value. Custom research answers <em>why</em> — whether it is a network issue in the Pacific Northwest, a service failure in the Southeast, or a loyalty programme gap across the Midwest. The combination turns a dashboard into a resource allocation tool that CX and insights teams can act on immediately. Morning Consult's continuous daily polling means the maps update automatically — no waiting for an annual tracker.</p>
+  </div>
+
+  <div class="footer">
+    <span>Morning Consult &nbsp;|&nbsp; morningconsult.com &nbsp;|&nbsp; Confidential — prepared for T-Mobile</span>
+    <span><strong>Duncan Stark</strong> &nbsp;·&nbsp; Global Account Director &nbsp;·&nbsp; Page 3 of 3</span>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+const mciData = {
+  favorability: {
+    label: 'Net Favorability',
+    data: {Alabama:35,Alaska:13,Arizona:42,Arkansas:32,California:48,Colorado:38,Connecticut:36,Delaware:38,Florida:47,Georgia:41,Hawaii:40,Idaho:30,Illinois:38,Indiana:34,Iowa:30,Kansas:32,Kentucky:33,Louisiana:36,Maine:18,Maryland:40,Massachusetts:36,Michigan:36,Minnesota:40,Mississippi:35,Missouri:36,Montana:28,Nebraska:26,Nevada:48,'New Hampshire':30,'New Jersey':42,'New Mexico':38,'New York':47,'North Carolina':40,'North Dakota':25,Ohio:37,Oklahoma:34,Oregon:33,Pennsylvania:38,'Rhode Island':30,'South Carolina':38,'South Dakota':21,Tennessee:38,Texas:46,Utah:36,Vermont:28,Virginia:42,Washington:46,'West Virginia':30,Wisconsin:36,Wyoming:24,'District of Columbia':52}
+  },
+  nps: {
+    label: 'Net Promoter Score',
+    data: {Alabama:45,Alaska:-12,Arizona:33,Arkansas:32,California:36,Colorado:34,Connecticut:34,Delaware:38,Florida:43,Georgia:38,Hawaii:44,Idaho:28,Illinois:35,Indiana:32,Iowa:28,Kansas:30,Kentucky:30,Louisiana:34,Maine:20,Maryland:38,Massachusetts:34,Michigan:33,Minnesota:36,Mississippi:36,Missouri:33,Montana:15,Nebraska:24,Nevada:40,'New Hampshire':28,'New Jersey':40,'New Mexico':35,'New York':39,'North Carolina':38,'North Dakota':18,Ohio:33,Oklahoma:30,Oregon:29,Pennsylvania:35,'Rhode Island':28,'South Carolina':36,'South Dakota':22,Tennessee:36,Texas:40,Utah:33,Vermont:44,Virginia:38,Washington:40,'West Virginia':26,Wisconsin:33,Wyoming:14,'District of Columbia':46}
+  },
+  trust: {
+    label: 'Net Trust',
+    data: {Alabama:36,Alaska:16,Arizona:36,Arkansas:30,California:40,Colorado:36,Connecticut:34,Delaware:38,Florida:41,Georgia:38,Hawaii:42,Idaho:28,Illinois:37,Indiana:32,Iowa:28,Kansas:30,Kentucky:30,Louisiana:34,Maine:22,Maryland:38,Massachusetts:36,Michigan:34,Minnesota:36,Mississippi:34,Missouri:34,Montana:20,Nebraska:22,Nevada:43,'New Hampshire':28,'New Jersey':38,'New Mexico':34,'New York':42,'North Carolina':38,'North Dakota':20,Ohio:34,Oklahoma:30,Oregon:26,Pennsylvania:36,'Rhode Island':25,'South Carolina':36,'South Dakota':24,Tennessee:36,Texas:39,Utah:32,Vermont:22,Virginia:38,Washington:40,'West Virginia':26,Wisconsin:34,Wyoming:18,'District of Columbia':44}
+  },
+  value: {
+    label: 'Net Value',
+    data: {Alabama:36,Alaska:15,Arizona:41,Arkansas:32,California:44,Colorado:38,Connecticut:34,Delaware:36,Florida:43,Georgia:40,Hawaii:43,Idaho:28,Illinois:38,Indiana:33,Iowa:28,Kansas:30,Kentucky:31,Louisiana:36,Maine:18,Maryland:38,Massachusetts:34,Michigan:34,Minnesota:38,Mississippi:34,Missouri:35,Montana:22,Nebraska:20,Nevada:43,'New Hampshire':28,'New Jersey':40,'New Mexico':36,'New York':42,'North Carolina':38,'North Dakota':22,Ohio:34,Oklahoma:32,Oregon:30,Pennsylvania:36,'Rhode Island':26,'South Carolina':36,'South Dakota':18,Tennessee:36,Texas:42,Utah:34,Vermont:20,Virginia:40,Washington:44,'West Virginia':26,Wisconsin:34,Wyoming:15,'District of Columbia':48}
+  }
+};
+
+function magentaColor(val, minV, maxV) {
+  const t = Math.max(0, Math.min(1, (val - minV) / (maxV - minV)));
+  const stops = [
+    [26,0,14],[70,0,36],[139,0,80],[186,0,100],[226,0,116],[240,60,152],[248,120,185]
+  ];
+  const n = stops.length - 1;
+  const idx = Math.min(Math.floor(t * n), n - 1);
+  const frac = t * n - idx;
+  const [r1,g1,b1] = stops[idx], [r2,g2,b2] = stops[idx+1];
+  return `rgb(${Math.round(r1+frac*(r2-r1))},${Math.round(g1+frac*(g2-g1))},${Math.round(b1+frac*(b2-b1))})`;
+}
+
+let usAtlas = null;
+
+function getAtlas() {
+  if (usAtlas) return Promise.resolve(usAtlas);
+  return fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json')
+    .then(r => r.json())
+    .then(data => { usAtlas = data; return data; });
+}
+
+function drawMap(svgId, tipId, data, label) {
+  const vals = Object.values(data);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const tip = document.getElementById(tipId);
+  const wrap = tip ? tip.parentElement : null;
+
+  getAtlas().then(us => {
+    const states = topojson.feature(us, us.objects.states);
+    const svg = d3.select(`#${svgId}`);
+    const proj = d3.geoAlbersUsa().fitSize([960, 520], states);
+    const path = d3.geoPath().projection(proj);
+
+    svg.selectAll('path')
+      .data(states.features)
+      .enter().append('path')
+      .attr('d', path)
+      .attr('fill', d => {
+        const v = data[d.properties.name];
+        return v !== undefined ? magentaColor(v, minV, maxV) : '#1e1e1e';
+      })
+      .attr('stroke', '#0a0a0a')
+      .attr('stroke-width', 0.7)
+      .style('cursor', 'pointer')
+      .on('mousemove', function(event, d) {
+        if (!tip || !wrap) return;
+        const v = data[d.properties.name];
+        if (v === undefined) return;
+        tip.style.display = 'block';
+        const wr = wrap.getBoundingClientRect();
+        tip.style.left = (event.clientX - wr.left + 12) + 'px';
+        tip.style.top = (event.clientY - wr.top - 10) + 'px';
+        tip.innerHTML = `<strong>${d.properties.name}</strong>${label}: ${v}`;
+      })
+      .on('mouseleave', () => { if (tip) tip.style.display = 'none'; });
+  });
+}
+
+// Hero map on page 1
+drawMap('map-fav', 'tip-fav', mciData.favorability.data, mciData.favorability.label);
+
+// Four maps on page 2
+const metrics = ['favorability','nps','trust','value'];
+const grid = document.getElementById('maps-grid');
+
+metrics.forEach(metric => {
+  const { label, data } = mciData[metric];
+  const vals = Object.values(data);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const sorted = Object.entries(data).sort((a,b) => b[1]-a[1]);
+  const top = sorted[0], bot = sorted[sorted.length-1];
+  const avg = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+
+  const card = document.createElement('div');
+  card.className = 'mci-card';
+  card.innerHTML = `
+    <div class="mci-card-top">
+      <div class="mci-metric-label">MCI · Apr 2022–Apr 2026</div>
+      <div class="mci-metric-title">${label}</div>
+    </div>
+    <div class="mci-stat-row">
+      <div class="mci-stat"><div class="mci-stat-val">${top[1]}</div><div class="mci-stat-lbl">Highest: ${top[0].replace('District of Columbia','D.C.')}</div></div>
+      <div class="mci-stat"><div class="mci-stat-val">${avg}</div><div class="mci-stat-lbl">US avg</div></div>
+      <div class="mci-stat"><div class="mci-stat-val">${bot[1]}</div><div class="mci-stat-lbl">Lowest: ${bot[0]}</div></div>
+    </div>
+    <div class="mci-map-wrap" id="wrap-${metric}">
+      <div class="tooltip" id="tip2-${metric}" style="position:absolute;background:#1a1a1a;border:1px solid #E20074;border-radius:5px;padding:5px 9px;font-size:10px;color:#fff;pointer-events:none;display:none;z-index:10;white-space:nowrap;"></div>
+      <svg id="map2-${metric}" viewBox="0 0 960 520" style="width:100%;display:block;"></svg>
+    </div>
+    <div class="mci-legend">
+      <span class="mci-legend-lbl">Lower</span>
+      <div class="mci-legend-bar"></div>
+      <span class="mci-legend-lbl">Higher</span>
+    </div>
+    <div class="mci-footnote">Source: Morning Consult Intelligence · state-level estimates · range ${minV} to ${maxV}</div>
+  `;
+  grid.appendChild(card);
+
+  drawMap(`map2-${metric}`, `tip2-${metric}`, data, label);
+});
+</script>
+</body>
+</html>
